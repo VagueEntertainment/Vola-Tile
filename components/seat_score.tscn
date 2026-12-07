@@ -1,0 +1,31 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://components/seat_score.gd" id="1_ss"]
+[ext_resource type="Texture2D" path="res://assets/img/tiles/p1.png" id="2_tile"]
+
+[node name="SeatScore" type="PanelContainer"]
+script = ExtResource("1_ss")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Colour" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 32)
+layout_mode = 2
+texture = ExtResource("2_tile")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Who" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Player 1"
+text_overrun_behavior = 3
+
+[node name="Points" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "0"
