@@ -1,0 +1,105 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://components/pin_pad.gd" id="1_pad"]
+
+[node name="PinPad" type="VBoxContainer"]
+script = ExtResource("1_pad")
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PIN"
+horizontal_alignment = 1
+
+[node name="Shown" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "_ _ _ _"
+horizontal_alignment = 1
+
+[node name="Keys" type="GridContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+columns = 3
+
+[node name="K1" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "1"
+
+[node name="K2" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "2"
+
+[node name="K3" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "3"
+
+[node name="K4" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "4"
+
+[node name="K5" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "5"
+
+[node name="K6" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "6"
+
+[node name="K7" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "7"
+
+[node name="K8" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "8"
+
+[node name="K9" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "9"
+
+[node name="Back" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+tooltip_text = "Delete"
+text = "⌫"
+
+[node name="K0" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "0"
+
+[node name="Ok" type="Button" parent="Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "OK"
+
+[node name="Cancel" type="Button" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Cancel"
+
+[connection signal="pressed" from="Keys/K1" to="." method="press" binds= ["1"]]
+[connection signal="pressed" from="Keys/K2" to="." method="press" binds= ["2"]]
+[connection signal="pressed" from="Keys/K3" to="." method="press" binds= ["3"]]
+[connection signal="pressed" from="Keys/K4" to="." method="press" binds= ["4"]]
+[connection signal="pressed" from="Keys/K5" to="." method="press" binds= ["5"]]
+[connection signal="pressed" from="Keys/K6" to="." method="press" binds= ["6"]]
+[connection signal="pressed" from="Keys/K7" to="." method="press" binds= ["7"]]
+[connection signal="pressed" from="Keys/K8" to="." method="press" binds= ["8"]]
+[connection signal="pressed" from="Keys/K9" to="." method="press" binds= ["9"]]
+[connection signal="pressed" from="Keys/K0" to="." method="press" binds= ["0"]]
+[connection signal="pressed" from="Keys/Back" to="." method="back"]
+[connection signal="pressed" from="Keys/Ok" to="." method="_on_ok_pressed"]
+[connection signal="pressed" from="Cancel" to="." method="_on_cancel_pressed"]

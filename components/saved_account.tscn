@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://components/saved_account.gd" id="1_saved"]
+
+[node name="SavedAccount" type="Button"]
+custom_minimum_size = Vector2(0, 32)
+text_overrun_behavior = 3
+script = ExtResource("1_saved")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

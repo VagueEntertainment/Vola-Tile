@@ -1,0 +1,105 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://components/player_seat.gd" id="1_seat"]
+[ext_resource type="PackedScene" path="res://components/pin_pad.tscn" id="2_pad"]
+[ext_resource type="Texture2D" path="res://assets/img/tiles/p1.png" id="3_tile"]
+
+[node name="PlayerSeat" type="PanelContainer"]
+custom_minimum_size = Vector2(270, 0)
+script = ExtResource("1_seat")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Head" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+
+[node name="Colour" type="TextureRect" parent="Box/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 32)
+layout_mode = 2
+texture = ExtResource("3_tile")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Box/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Player 1"
+
+[node name="Device" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Press A or Enter to join"
+autowrap_mode = 3
+
+[node name="Who" type="Label" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Playing as a guest"
+
+[node name="Saved" type="VBoxContainer" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Form" type="VBoxContainer" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Username" type="LineEdit" parent="Box/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Username"
+
+[node name="Password" type="LineEdit" parent="Box/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Password"
+secret = true
+
+[node name="Buttons" type="HBoxContainer" parent="Box/Form"]
+layout_mode = 2
+
+[node name="LogIn" type="Button" parent="Box/Form/Buttons"]
+layout_mode = 2
+text = "Log in"
+
+[node name="SignUp" type="Button" parent="Box/Form/Buttons"]
+layout_mode = 2
+text = "Sign up"
+
+[node name="SetPin" type="Button" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "Next time, log in here with a PIN instead of your password"
+text = "Lock with a PIN"
+
+[node name="PinPad" parent="Box" instance=ExtResource("2_pad")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Leave" type="Button" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Leave"
+
+[node name="Note" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[connection signal="pressed" from="Box/Form/Buttons/LogIn" to="." method="_on_log_in_pressed"]
+[connection signal="pressed" from="Box/Form/Buttons/SignUp" to="." method="_on_sign_up_pressed"]
+[connection signal="pressed" from="Box/SetPin" to="." method="_on_set_pin_pressed"]
+[connection signal="entered" from="Box/PinPad" to="." method="_on_pin_entered"]
+[connection signal="cancelled" from="Box/PinPad" to="." method="_on_pin_cancelled"]
+[connection signal="pressed" from="Box/Leave" to="." method="leave"]

@@ -1,0 +1,360 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://assets/img/background.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://components/player_seat.tscn" id="3_seat"]
+[ext_resource type="PackedScene" path="res://components/seat_score.tscn" id="4_ss"]
+[ext_resource type="Script" path="res://game/net.gd" id="5_net"]
+[ext_resource type="FontFile" path="res://assets/font/minotaur.ttf" id="6_font"]
+[ext_resource type="AudioStream" path="res://assets/sounds/placement.ogg" id="7_place"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bgm.mp3" id="8_bgm"]
+[ext_resource type="Texture2D" path="res://assets/img/emblem.png" id="9_emblem"]
+
+[node name="Main" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Net" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_net")
+
+[node name="Place" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("7_place")
+volume_db = -8.0
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("8_bgm")
+volume_db = -14.0
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+modulate = Color(0.32, 0.34, 0.4, 1)
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Title" type="VBoxContainer" parent="Margin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Emblem" type="TextureRect" parent="Margin/Title"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+texture = ExtResource("9_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Margin/Title"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 72
+text = "Vola-Tile"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="Margin/Title"]
+layout_mode = 2
+text = "Five in a row scores. Then it burns."
+horizontal_alignment = 1
+
+[node name="LocalGame" type="Button" parent="Margin/Title"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Play here (2 to 4 players)"
+
+[node name="OnlineGame" type="Button" parent="Margin/Title"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Play online"
+
+[node name="HighScores" type="Button" parent="Margin/Title"]
+layout_mode = 2
+text = "High scores"
+
+[node name="Quit" type="Button" parent="Margin/Title"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Quit"
+
+[node name="Seats" type="VBoxContainer" parent="Margin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SeatsTitle" type="Label" parent="Margin/Seats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 40
+text = "Players"
+
+[node name="SeatsHelp" type="Label" parent="Margin/Seats"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Each player presses A on their controller (or Enter on the keyboard) to take a seat. Log in to keep your scores: pick your name and type your PIN, or use your password."
+autowrap_mode = 3
+
+[node name="SeatRow" type="HBoxContainer" parent="Margin/Seats"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Seat1" parent="Margin/Seats/SeatRow" instance=ExtResource("3_seat")]
+unique_name_in_owner = true
+layout_mode = 2
+index = 0
+
+[node name="Seat2" parent="Margin/Seats/SeatRow" instance=ExtResource("3_seat")]
+unique_name_in_owner = true
+layout_mode = 2
+index = 1
+
+[node name="Seat3" parent="Margin/Seats/SeatRow" instance=ExtResource("3_seat")]
+unique_name_in_owner = true
+layout_mode = 2
+index = 2
+
+[node name="Seat4" parent="Margin/Seats/SeatRow" instance=ExtResource("3_seat")]
+unique_name_in_owner = true
+layout_mode = 2
+index = 3
+
+[node name="OnlineBox" type="HBoxContainer" parent="Margin/Seats"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="LobbyName" type="LineEdit" parent="Margin/Seats/OnlineBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+text = "vola-tile"
+placeholder_text = "Lobby name"
+max_length = 40
+
+[node name="Join" type="Button" parent="Margin/Seats/OnlineBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Join lobby"
+
+[node name="LobbyStatus" type="Label" parent="Margin/Seats/OnlineBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="SeatButtons" type="HBoxContainer" parent="Margin/Seats"]
+layout_mode = 2
+
+[node name="Start" type="Button" parent="Margin/Seats/SeatButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+disabled = true
+text = "Start"
+
+[node name="SeatsBack" type="Button" parent="Margin/Seats/SeatButtons"]
+layout_mode = 2
+text = "Menu"
+
+[node name="SeatsNote" type="Label" parent="Margin/Seats/SeatButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Game" type="HBoxContainer" parent="Margin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Board" type="Control" parent="Margin/Game"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(546, 465)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Side" type="VBoxContainer" parent="Margin/Game"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Clock" type="Label" parent="Margin/Game/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 48
+text = "5:00"
+horizontal_alignment = 1
+
+[node name="Turn" type="Label" parent="Margin/Game/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ScoreRows" type="VBoxContainer" parent="Margin/Game/Side"]
+layout_mode = 2
+
+[node name="Score1" parent="Margin/Game/Side/ScoreRows" instance=ExtResource("4_ss")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Score2" parent="Margin/Game/Side/ScoreRows" instance=ExtResource("4_ss")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Score3" parent="Margin/Game/Side/ScoreRows" instance=ExtResource("4_ss")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Score4" parent="Margin/Game/Side/ScoreRows" instance=ExtResource("4_ss")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="LastMove" type="Label" parent="Margin/Game/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+autowrap_mode = 3
+
+[node name="GameHelp" type="Label" parent="Margin/Game/Side"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "On your turn, click a free tile, or move with your controller and press A. Five or more in a line score, then burn. A scorched tile (orange dot) scores 5 more."
+autowrap_mode = 3
+
+[node name="LeaveGame" type="Button" parent="Margin/Game/Side"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Leave"
+
+[node name="End" type="VBoxContainer" parent="Margin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="EndTitle" type="Label" parent="Margin/End"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 56
+text = "Wins!"
+horizontal_alignment = 1
+
+[node name="EndText" type="Label" parent="Margin/End"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EndButtons" type="HBoxContainer" parent="Margin/End"]
+layout_mode = 2
+alignment = 1
+
+[node name="Again" type="Button" parent="Margin/End/EndButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+text = "Play again"
+
+[node name="ToMenu" type="Button" parent="Margin/End/EndButtons"]
+custom_minimum_size = Vector2(120, 52)
+layout_mode = 2
+text = "Menu"
+
+[node name="Scores" type="VBoxContainer" parent="Margin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ScoresBar" type="HBoxContainer" parent="Margin/Scores"]
+layout_mode = 2
+
+[node name="ScoresTitle" type="Label" parent="Margin/Scores/ScoresBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 40
+text = "High scores"
+
+[node name="ScoreMode" type="OptionButton" parent="Margin/Scores/ScoresBar"]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Here"
+popup/item_0/id = 0
+popup/item_1/text = "Online"
+popup/item_1/id = 1
+
+[node name="ScoresBack" type="Button" parent="Margin/Scores/ScoresBar"]
+layout_mode = 2
+text = "Back"
+
+[node name="ScoreList" type="VBoxContainer" parent="Margin/Scores"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ScoresNote" type="Label" parent="Margin/Scores"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[connection signal="pressed" from="Margin/Title/LocalGame" to="." method="open_seats" binds= [false]]
+[connection signal="pressed" from="Margin/Title/OnlineGame" to="." method="open_seats" binds= [true]]
+[connection signal="pressed" from="Margin/Title/HighScores" to="." method="open_scores"]
+[connection signal="pressed" from="Margin/Title/Quit" to="." method="_on_quit_pressed"]
+[connection signal="changed" from="Margin/Seats/SeatRow/Seat1" to="." method="_on_seat_changed"]
+[connection signal="changed" from="Margin/Seats/SeatRow/Seat2" to="." method="_on_seat_changed"]
+[connection signal="changed" from="Margin/Seats/SeatRow/Seat3" to="." method="_on_seat_changed"]
+[connection signal="changed" from="Margin/Seats/SeatRow/Seat4" to="." method="_on_seat_changed"]
+[connection signal="pressed" from="Margin/Seats/OnlineBox/Join" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="Margin/Seats/SeatButtons/Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="Margin/Seats/SeatButtons/SeatsBack" to="." method="to_menu"]
+[connection signal="pressed" from="Margin/Game/Side/LeaveGame" to="." method="to_menu"]
+[connection signal="pressed" from="Margin/End/EndButtons/Again" to="." method="_on_again_pressed"]
+[connection signal="pressed" from="Margin/End/EndButtons/ToMenu" to="." method="to_menu"]
+[connection signal="item_selected" from="Margin/Scores/ScoresBar/ScoreMode" to="." method="_on_score_mode_item_selected"]
+[connection signal="pressed" from="Margin/Scores/ScoresBar/ScoresBack" to="." method="show_screen" binds= ["Title"]]
+[connection signal="state_changed" from="Net" to="." method="show_state"]
