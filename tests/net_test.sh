@@ -6,12 +6,14 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 : "${GODOT:?Set GODOT to a Godot 4.6 binary}"
-WORK=$(mktemp -d -t volatile-net.XXXXXX)
+mkdir -p "$HOME/.cache"
+WORK=$(mktemp -d "$HOME/.cache/volatile-net.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 rsync -a --exclude .git --exclude .godot --exclude legacy-qt "$HERE/" "$WORK/"
 sed -i 's/^config\/name=.*/config\/name="volatile-net-test"/' "$WORK/project.godot"
 (cd "$WORK" && timeout 300 "$GODOT" --headless --import --path . >/dev/null 2>&1 || true)
 PORT=${PORT:-47623}
+[ "$PORT" = "0" ] && PORT=47623  # some environments set PORT=0; use our own port then
 run() { (cd "$WORK" && ROLE=$1 SEATS=$2 PORT=$PORT timeout 100 "$GODOT" --headless --path . -s tests/net_play.gd 2>&1 || true); }
 run host 1 > "$WORK/host.log" &
 sleep 2

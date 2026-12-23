@@ -61,11 +61,51 @@ func _init():
 	b3.scorch[Board.at(4, 5)] = 3
 	var r3 = line_for_0(b3, [Board.at(4, 5)], range(40, 100))
 	ok("scoring on a scorched tile adds the bonus", r3.bonus == Board.BONUS and r3.points == 5 + Board.BONUS, r3)
+	ok("a scorched tile scored adds one combo", b3.combo[0] == 1, b3.combo)
 	var b4 = Board.new(3)
 	ok("turns go round three players", b4.place(0).player == 0 and b4.place(1).player == 1 and b4.place(2).player == 2 and b4.turn == 0)
 	var b5 = Board.new(2)
 	b5.load_state(b4.state())
 	ok("state round trip", b5.state() == b4.state())
+
+	# Assets: the copied legacy art is there, and tile and emblem numbers map to the right files.
+	var Art = load("res://game/art.gd")
+	var tiles_ok = true
+	for n in range(1, 33):
+		var t = Art.tile(n)
+		if t == null or !t.resource_path.ends_with("/tiles/%d.png" % n):
+			tiles_ok = false
+	ok("tiles 1-32 map to their files", tiles_ok)
+	for pair in [[98, "defaulttile"], [99, "locktile"], [0, "greentile"], [33, "greentile"]]:
+		var t = Art.tile(pair[0])
+		ok("tile %d is %s" % pair, t != null and t.resource_path.ends_with("/%s.png" % pair[1]), t.resource_path if t != null else "missing")
+	var em_ok = true
+	for n in range(1, 19):
+		var e = Art.emblem(n)
+		if n == 6:
+			if e != null:
+				em_ok = false
+		elif e == null or !e.resource_path.ends_with("/emblems/%s.png" % Art.EMBLEMS[n - 1]):
+			em_ok = false
+	ok("emblems 1-18 map to their files; 6 has no art", em_ok)
+	var gear = Art.emblem(99)
+	var gear_black = Art.emblem(99, true)
+	ok("emblem 99 is the gear, dark on tiles", gear != null and gear_black != null
+		and gear.resource_path.ends_with("gear_emblem-small-66.png") and gear_black.resource_path.ends_with("gear_emblem-small-black-66.png"))
+	ok("no emblem for other numbers", Art.emblem(0) == null and Art.emblem(100) == null)
+	ok("seat tiles match the Qt defaults", [0, 1, 2, 3].map(func(i): return Art.seat_tile(i)) == [17, 22, 18, 19])
+	var ui_ok = true
+	for f in ["menubacking", "ingameb", "player_notification", "player_setup_bg", "backbutton", "dleft", "dright",
+			"left", "right", "nw-on", "nw-off", "settings", "showlove", "gray", "background", "fire"]:
+		if load("res://assets/img/%s.png" % f) == null:
+			ui_ok = false
+	for f in ["paletile", "greentile", "airtile", "earthtile", "firetile", "watertile"]:
+		if load("res://assets/img/tiles/%s.png" % f) == null:
+			ui_ok = false
+	for f in ["res://assets/sounds/bgm.mp3", "res://assets/sounds/placement.ogg", "res://assets/font/minotaur.ttf"]:
+		if !ResourceLoader.exists(f) or load(f) == null:
+			ui_ok = false
+	ok("copied UI art, sounds and font exist", ui_ok)
 
 	# The host: seats from two machines, whose turn it is, the clock.
 	var Net = load("res://game/net.gd")
@@ -139,7 +179,7 @@ func _init():
 	await process_frame
 	var net = main.get_node("%Net")
 	ok("Start: the game, two players, 5 minutes", main.get_node("%Game").visible and net.roster.size() == 2 and main.get_node("%Clock").text == "5:00"
-		and main.get_node("%Score1").visible and !main.get_node("%Score3").visible)
+		and main.get_node("%Hud").visible and main.get_node("%Hud").get_node("%PlayerName").text == "Player 1")
 	main._unhandled_input(pad(0, JOY_BUTTON_DPAD_RIGHT))
 	ok("not player 2's turn: their controller does nothing", main.cursor == 0)
 	main._unhandled_input(key(KEY_RIGHT))
@@ -154,7 +194,7 @@ func _init():
 		main._on_tile_picked(net.board.free_cells()[-1])
 	main._on_tile_picked(Board.at(4, 7))
 	ok("a line scores on the board", int(net.board.scores[0]) == 5 and main.get_node("%LastMove").text == "Player 1 scores 5!", main.get_node("%LastMove").text)
-	ok("burning tiles show their count", main.tiles()[Board.at(2, 7)].get_node("%Count").visible)
+	ok("burning tiles show the locked tile", main.tiles()[Board.at(2, 7)].texture.resource_path.ends_with("locktile.png"))
 	net.host_tick(400)
 	await process_frame
 	ok("time's up: the end screen names the winner", main.get_node("%End").visible and main.get_node("%EndTitle").text == "Player 1 wins!", main.get_node("%EndTitle").text)
@@ -170,5 +210,82 @@ func _init():
 	main.open_scores()
 	main.show_scores([{"player": "ana", "score": 40, "created_on": "2026-12-07"}])
 	ok("high scores", main.get_node("%ScoreList").get_child_count() == 1)
+	main.to_menu()
+	main._on_art_pressed()
+	var art = main.get_node("%Art")
+	ok("Art Mode opens with a 22 x 20 canvas and the locked brush", art.visible and art.tiles.size() == 440 and art.paint == 99)
+	art.set_paint(5)
+	art.paint_at(art.tiles[0].position + art.tiles[0].size / 2)
+	ok("painting colours a canvas tile", art.tiles[0].texture.resource_path.ends_with("/tiles/5.png"), art.tiles[0].texture.resource_path)
+	main.to_menu()
+	main._on_art_pressed()
+	ok("opening Art Mode again clears the canvas", art.tiles[0].texture.resource_path.ends_with("/tiles/defaulttile.png"))
+	main.to_menu()
+	# Saved looks: the chosen tile and emblem load again on join and on login.
+	var seat4 = main.get_node("%Seat4")
+	seat4.join("pad3")
+	var who = "looks_test_%d" % Time.get_ticks_msec()
+	seat4.username = who
+	seat4.set_art(9, 3)
+	seat4.username = ""
+	seat4.tile = 17
+	seat4.emblem = 0
+	seat4.username = who
+	seat4.load_look()
+	ok("a logged-in player's look is loaded again", seat4.tile == 9 and seat4.emblem == 3, [seat4.tile, seat4.emblem])
+	seat4.username = ""
+	seat4.set_art(7, 2)
+	seat4.leave()
+	seat4.join("pad3")
+	ok("a guest seat's look loads when the seat joins", seat4.tile == 7 and seat4.emblem == 2, [seat4.tile, seat4.emblem])
+	seat4.set_art(17, 0)
+	seat4.leave()
+	# Title "2/3/4 Players": starts at once with that many seats, keeping a joined account.
+	main.to_menu()
+	main.seats()[0].username = "ana"
+	main._on_players_pressed(3)
+	await process_frame
+	ok("3 Players starts a 3-player game at once, keeping a logged-in seat", main.get_node("%Game").visible
+		and main.joined().size() == 3 and net.roster.size() == 3 and main.seats()[0].username == "ana"
+		and main.seats()[1].is_joined() and main.seats()[2].is_joined() and !main.seats()[3].is_joined(),
+		[main.joined().size(), net.roster.size(), main.seats().map(func(s): return s.device)])
+	main.seats()[0].username = ""
+	main.to_menu()
+	main._on_players_pressed(2)
+	await process_frame
+	ok("2 Players starts a 2-player game at once", main.get_node("%Game").visible and main.joined().size() == 2 and net.roster.size() == 2)
+	main.to_menu()
+	main._on_players_pressed(4)
+	await process_frame
+	ok("4 Players starts a 4-player game at once", main.get_node("%Game").visible and main.joined().size() == 4 and net.roster.size() == 4)
+	# Network corner icon follows the online state; the wait panel shows for joins and client waits.
+	var icon = main.get_node("%NetworkToggle")
+	var end = main.get_node("%End")
+	main.to_menu()
+	ok("offline title shows nw-off", icon.texture_normal.resource_path.ends_with("nw-off.png"), icon.texture_normal.resource_path)
+	main.open_seats(true)
+	ok("the online lobby shows nw-on", icon.texture_normal.resource_path.ends_with("nw-on.png"), icon.texture_normal.resource_path)
+	for i in [2, 3]:
+		main.seats()[i].leave()
+	main.seats()[0].username = "ana"
+	main.seats()[1].username = "bo"
+	main._on_join_pressed()
+	ok("a failed join comes back to the seats for another try", main.get_node("%Seats").visible and !end.visible
+		and main.get_node("%LobbyStatus").text != "" and !main.get_node("%Join").disabled,
+		main.get_node("%LobbyStatus").text)
+	main.seats()[0].username = ""
+	main.seats()[1].username = ""
+	main.open_seats(true)
+	main._on_match_ready({"role": "client"})
+	await process_frame
+	ok("waiting for the host shows the announce panel 'Please Wait' on an empty board", main.get_node("%Game").visible and end.visible
+		and main.get_node("%EndTitle").text == "Please Wait" and main.get_node("%WinnerTile").texture.resource_path.ends_with("/tiles/1.png")
+		and main.get_node("%WinnerEmblem").visible and main.get_node("%WinnerEmblem").texture.resource_path.contains("gear_emblem")
+		and main.get_node("%Players").get_child_count() == 0 and main.get_node("%Back").visible and main.tiles()[0].texture.resource_path.ends_with("defaulttile.png"))
+	main.show_state({"roster": [{"name": "ana", "tile": 17, "emblem": 0, "seat": 0, "peer": 9}],
+		"started": true, "over": false, "seconds": 300, "board": {}, "last": {}})
+	ok("the wait panel goes when the game starts", !end.visible and main.get_node("%Game").visible and !end.waiting)
+	main.to_menu()
+	ok("back on the offline title, nw-off returns", icon.texture_normal.resource_path.ends_with("nw-off.png") and !end.visible)
 	print("SUMMARY  volatile %d failed" % fails)
 	quit()

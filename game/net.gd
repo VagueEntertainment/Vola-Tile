@@ -63,7 +63,8 @@ func host_register(peer:int, seats:Array) -> void:
 	roster = roster.filter(func(r): return r.peer != peer)
 	for s in seats:
 		if roster.size() < 4:
-			roster.append({"peer": peer, "seat": int(s.seat), "name": str(s.name)})
+			roster.append({"peer": peer, "seat": int(s.seat), "name": str(s.name),
+				"tile": int(s.get("tile", 17)), "emblem": int(s.get("emblem", 0))})
 	_send()
 
 func host_start(minutes:float) -> String:

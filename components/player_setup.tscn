@@ -1,0 +1,161 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://components/player_setup.gd" id="1_setup"]
+[ext_resource type="Texture2D" path="res://assets/img/player_setup_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/img/backbutton.png" id="3_back"]
+[ext_resource type="Texture2D" path="res://assets/img/dleft.png" id="4_dleft"]
+[ext_resource type="Texture2D" path="res://assets/img/dright.png" id="5_dright"]
+[ext_resource type="Texture2D" path="res://assets/img/left.png" id="6_left"]
+[ext_resource type="Texture2D" path="res://assets/img/right.png" id="7_right"]
+
+[node name="PlayerSetup" type="Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_setup")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.265
+anchor_top = 0.12
+anchor_right = 1.0
+anchor_bottom = 0.24
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 96
+text = "Player Setup"
+vertical_alignment = 1
+
+[node name="SeatLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.265
+anchor_top = 0.24
+anchor_right = 0.8
+anchor_bottom = 0.32
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "Player 1"
+
+[node name="EmblemPreview" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = -0.02
+anchor_top = 0.05
+anchor_right = 0.28
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TilePreview" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.444
+anchor_top = 0.6
+anchor_right = 0.62
+anchor_bottom = 0.78
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TileMinus" type="TextureButton" parent="."]
+layout_mode = 1
+anchor_left = 0.34
+anchor_top = 0.64
+anchor_right = 0.385
+anchor_bottom = 0.74
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("4_dleft")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="EmblemMinus" type="TextureButton" parent="."]
+layout_mode = 1
+anchor_left = 0.4
+anchor_top = 0.64
+anchor_right = 0.445
+anchor_bottom = 0.74
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("6_left")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="EmblemPlus" type="TextureButton" parent="."]
+layout_mode = 1
+anchor_left = 0.565
+anchor_top = 0.64
+anchor_right = 0.61
+anchor_bottom = 0.74
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("7_right")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="TilePlus" type="TextureButton" parent="."]
+layout_mode = 1
+anchor_left = 0.607
+anchor_top = 0.64
+anchor_right = 0.652
+anchor_bottom = 0.74
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("5_dright")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Back" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.28
+anchor_top = 0.87
+anchor_right = 0.36
+anchor_bottom = 0.97
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("3_back")
+ignore_texture_size = true
+stretch_mode = 5
+
+[connection signal="pressed" from="TileMinus" to="." method="_on_tile_minus_pressed"]
+[connection signal="pressed" from="TilePlus" to="." method="_on_tile_plus_pressed"]
+[connection signal="pressed" from="EmblemMinus" to="." method="_on_emblem_minus_pressed"]
+[connection signal="pressed" from="EmblemPlus" to="." method="_on_emblem_plus_pressed"]
+[connection signal="pressed" from="Back" to="." method="close"]

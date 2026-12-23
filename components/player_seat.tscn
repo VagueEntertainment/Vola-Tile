@@ -14,12 +14,13 @@ layout_mode = 2
 [node name="Head" type="HBoxContainer" parent="Box"]
 layout_mode = 2
 
-[node name="Colour" type="TextureRect" parent="Box/Head"]
+[node name="Colour" type="TextureButton" parent="Box/Head"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(28, 32)
 layout_mode = 2
-texture = ExtResource("3_tile")
-expand_mode = 1
+tooltip_text = "Change tile and emblem"
+texture_normal = ExtResource("3_tile")
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="Box/Head"]
@@ -100,6 +101,7 @@ autowrap_mode = 3
 [connection signal="pressed" from="Box/Form/Buttons/LogIn" to="." method="_on_log_in_pressed"]
 [connection signal="pressed" from="Box/Form/Buttons/SignUp" to="." method="_on_sign_up_pressed"]
 [connection signal="pressed" from="Box/SetPin" to="." method="_on_set_pin_pressed"]
+[connection signal="pressed" from="Box/Head/Colour" to="." method="_on_colour_pressed"]
 [connection signal="entered" from="Box/PinPad" to="." method="_on_pin_entered"]
 [connection signal="cancelled" from="Box/PinPad" to="." method="_on_pin_cancelled"]
 [connection signal="pressed" from="Box/Leave" to="." method="leave"]

@@ -4,7 +4,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 : "${GODOT:?Set GODOT to a Godot 4.6 binary}"
-WORK=$(mktemp -d -t volatile-test.XXXXXX)
+mkdir -p "$HOME/.cache"
+WORK=$(mktemp -d "$HOME/.cache/volatile-test.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 rsync -a --exclude .git --exclude .godot --exclude legacy-qt "$HERE/" "$WORK/"
 sed -i 's/^config\/name=.*/config\/name="volatile-test"/' "$WORK/project.godot"

@@ -1,0 +1,77 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://components/art_mode.gd" id="1_art"]
+[ext_resource type="Texture2D" path="res://assets/img/gray.png" id="2_gray"]
+[ext_resource type="Texture2D" path="res://assets/img/ingameb.png" id="3_ingameb"]
+[ext_resource type="Texture2D" path="res://assets/img/backbutton.png" id="4_back"]
+[ext_resource type="Texture2D" path="res://assets/img/tiles/locktile.png" id="5_lock"]
+
+[node name="Art" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_art")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_gray")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Canvas" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchor_left = 0.008
+anchor_right = 1.0
+anchor_bottom = 0.9
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Controls" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 0.82
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backing" type="TextureRect" parent="Controls"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_ingameb")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Current" type="TextureRect" parent="Controls"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("5_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Back" type="TextureButton" parent="Controls"]
+unique_name_in_owner = true
+layout_mode = 0
+texture_normal = ExtResource("4_back")
+ignore_texture_size = true
+stretch_mode = 5
+
+[connection signal="pressed" from="Controls/Back" to="." method="_on_back_pressed"]

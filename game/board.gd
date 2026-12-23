@@ -20,6 +20,7 @@ var owner := []    # player 0-3, or -1
 var burn := []     # moves left burning (no one can take it), 0 when not burning
 var scorch := []   # moves left scorched (worth the bonus), 0 when not
 var scores := [0, 0, 0, 0]
+var combo := [0, 0, 0, 0]   # scorched tiles scored, per player
 var players := 2
 var turn := 0
 var moves := 0
@@ -59,7 +60,7 @@ func free_cells() -> Array:
 	return range(owner.size()).filter(func(c): return open_cell(c))
 
 ## The current player claims cell: {ok, error?, player, scored: [cells], points, bonus}. Then it's the next player's
-## turn and burning tiles cool by one move.
+## turn and burning tiles cool by one move. A scorched tile scored also adds one to the player's combo.
 func place(cell:int) -> Dictionary:
 	if !open_cell(cell):
 		return {"ok": false, "error": "That tile isn't free"}
@@ -79,14 +80,17 @@ func place(cell:int) -> Dictionary:
 				scored[c] = true
 	var points = 0
 	var bonus = 0
+	var bonus_tiles = 0
 	for c in scored:
 		points += 1
 		if scorch[c] > 0:
 			bonus += BONUS
+			bonus_tiles += 1
 		owner[c] = -1
 		burn[c] = BURN
 		scorch[c] = 0
 	scores[p] += points + bonus
+	combo[p] += bonus_tiles
 	moves += 1
 	turn = (turn + 1) % players
 	return {"ok": true, "player": p, "scored": scored.keys(), "points": points + bonus, "bonus": bonus}
@@ -109,16 +113,17 @@ func winners() -> Array:
 	var top = scores.slice(0, players).max()
 	return range(players).filter(func(i): return scores[i] == top)
 
-## All of it, to send over the network or save: {owner, burn, scorch, scores, players, turn, moves}.
+## All of it, to send over the network or save: {owner, burn, scorch, scores, combo, players, turn, moves}.
 func state() -> Dictionary:
 	return {"owner": owner.duplicate(), "burn": burn.duplicate(), "scorch": scorch.duplicate(), "scores": scores.duplicate(),
-		"players": players, "turn": turn, "moves": moves}
+		"combo": combo.duplicate(), "players": players, "turn": turn, "moves": moves}
 
 func load_state(s:Dictionary) -> void:
 	owner = Array(s.owner)
 	burn = Array(s.burn)
 	scorch = Array(s.scorch)
 	scores = Array(s.scores)
+	combo = Array(s.get("combo", [0, 0, 0, 0]))
 	players = int(s.players)
 	turn = int(s.turn)
 	moves = int(s.moves)

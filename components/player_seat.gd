@@ -10,11 +10,15 @@ signal changed(seat:Node)
 
 const Pads = preload("res://game/pads.gd")
 const SavedAccount = preload("res://components/saved_account.tscn")
-const ART = [preload("res://assets/img/tiles/p1.png"), preload("res://assets/img/tiles/p2.png"),
-	preload("res://assets/img/tiles/p3.png"), preload("res://assets/img/tiles/p4.png")]
+const Art = preload("res://game/art.gd")
+const Looks = preload("res://game/looks.gd")
+
+signal setup_requested(seat:Node)
 
 @export var index := 0
 var device := ""      # "kb", "pad0".., "mouse", or "" when free
+var tile := 17        # colour tile 1-24, as in Player Setup
+var emblem := 0       # emblem 0-18 (0 none)
 var sdk = null        # this seat's ThicketPlayer (seats 2-4), once it needs one
 var username := ""    # once logged in
 var pending := ""     # what the service is answering: "login", "create", "pin", "set_pin"
@@ -23,9 +27,33 @@ var taken := []       # accounts in other seats, not offered here
 
 func _ready() -> void:
 	%Title.text = "Player %d" % (index + 1)
-	%Colour.texture = ART[index % 4]
+	tile = Art.seat_tile(index)
+	_show_art()
 	if index == 0 and !Engine.is_editor_hint():
 		Service.auth.connect(_on_auth)
+
+func _show_art() -> void:
+	%Colour.texture_normal = Art.tile(tile)
+
+## The player's saved look (by username when logged in, else by seat), or the seat default.
+func load_look() -> void:
+	var l = Looks.load_look(username, index, Art.seat_tile(index))
+	tile = l[0]
+	emblem = l[1]
+	_show_art()
+
+## From Player Setup: a new colour tile and emblem, saved for next time.
+func set_art(tile_num:int, emblem_num:int) -> void:
+	if tile == tile_num and emblem == emblem_num:
+		return
+	tile = tile_num
+	emblem = emblem_num
+	Looks.save_look(username, index, tile, emblem)
+	_show_art()
+	changed.emit(self)
+
+func _on_colour_pressed() -> void:
+	setup_requested.emit(self)
 
 func is_joined() -> bool:
 	return device != ""
@@ -36,6 +64,7 @@ func join(dev:String) -> void:
 	%Who.show()
 	%Leave.show()
 	%Note.text = ""
+	load_look()
 	_show_login()
 	changed.emit(self)
 
@@ -52,6 +81,7 @@ func leave() -> void:
 	for n in [%Who, %Saved, %Form, %SetPin, %PinPad, %Leave]:
 		n.hide()
 	%Note.text = ""
+	load_look()
 	changed.emit(self)
 
 func player_name() -> String:
@@ -177,6 +207,7 @@ func _on_auth(type, data) -> void:
 			%Who.text = "Logged in as %s" % username
 			%SetPin.visible = !Service.has_pin(username)
 			%Note.text = ""
+			load_look()
 			changed.emit(self)
 		"created":
 			%Note.text = "Account made. Keep this recovery code safe: %s" % str(data.get("recovery_code", ""))
@@ -203,6 +234,7 @@ func _on_auth(type, data) -> void:
 		"logout":
 			if username != "":
 				username = ""
+				load_look()
 				if is_joined():
 					_show_login()
 				changed.emit(self)
